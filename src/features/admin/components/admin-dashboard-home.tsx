@@ -18,7 +18,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -28,6 +27,7 @@ import {
 } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, XAxis, YAxis } from "recharts";
 import { AdminCreateStaffDialog } from "@/features/admin/components/admin-create-staff-dialog";
+import { AdminHeaderSearch } from "@/features/admin/components/admin-header-search";
 import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
 import { useAdminLogout } from "@/features/admin/hooks/use-admin-logout";
 import { AdminStatCard } from "@/features/admin/components/admin-stat-card";
@@ -73,7 +73,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -294,14 +293,7 @@ function DashboardHeader({
           />
         </SheetContent>
       </Sheet>
-      <div className="relative w-full max-w-lg">
-        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          aria-label="Search dashboard"
-          placeholder="Search properties, areas..."
-          className="h-10 bg-surface pl-10"
-        />
-      </div>
+      <AdminHeaderSearch />
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/admin/notifications" aria-label="Notifications">

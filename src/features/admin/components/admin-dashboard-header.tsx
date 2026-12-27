@@ -11,11 +11,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   Settings,
   UserRound,
 } from "lucide-react";
 import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
+import { AdminHeaderSearch } from "@/features/admin/components/admin-header-search";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -75,14 +74,7 @@ export function AdminDashboardHeader() {
         </SheetContent>
       </Sheet>
 
-      <div className="relative w-full max-w-lg">
-        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          aria-label="Search admin workspace"
-          placeholder="Search users, properties, areas..."
-          className="h-10 bg-surface pl-10"
-        />
-      </div>
+      <AdminHeaderSearch />
 
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <Button variant="ghost" size="icon" asChild>

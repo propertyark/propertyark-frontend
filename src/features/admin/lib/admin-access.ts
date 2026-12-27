@@ -10,6 +10,7 @@ const STAFF_ALLOWED_PATHS = [
 
 const STAFF_EXACT_PATHS = [
   "/admin/dashboard",
+  "/admin/search",
   "/admin/settings",
   "/admin/settings/security",
 ] as const;

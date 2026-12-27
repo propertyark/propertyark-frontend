@@ -2,9 +2,8 @@ import type { AuthUser, Role } from "@/store/auth.store";
 
 export function adminDisplayIdentity(user: AuthUser | null, role: Role | null) {
   const name =
-    role === "staff"
-      ? user?.fullName || "PropertyArk Staff"
-      : "System Administrator";
+    user?.fullName?.trim() ||
+    (role === "staff" ? "PropertyArk Staff" : "System Administrator");
   const initials =
     name
       .split(/\s+/)

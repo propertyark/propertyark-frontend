@@ -116,6 +116,7 @@ import {
   INITIAL_PROPERTY_VALUES,
   MAX_PROPERTY_PHOTOS,
   PROPERTY_DESCRIPTION_MAX_LENGTH,
+  PROPERTY_STEPS,
   PRICE_FIELDS,
   PRICE_LABELS,
   readablePropertyValue,
@@ -259,6 +260,7 @@ export function AddPropertyWizard({
     !isEditing && isManagedSubmission,
   );
   const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<AddPropertyFormValues>(
     INITIAL_PROPERTY_VALUES,
   );
@@ -273,6 +275,7 @@ export function AddPropertyWizard({
     tax: [],
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState("");
   const [terms, setTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editDetailsLoading, setEditDetailsLoading] = useState(
@@ -638,6 +641,11 @@ export function AddPropertyWizard({
     }));
     setStep(2);
     toast.error("Add at least one property photo before submitting.");
+    window.requestAnimationFrame(() => {
+      formRef.current
+        ?.querySelector<HTMLElement>('[data-invalid="true"]')
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     return false;
   };
 
@@ -651,6 +659,8 @@ export function AddPropertyWizard({
       if (!values.city.trim()) next.city = "Enter a city.";
       if (!values.state.trim()) next.state = "Enter a state.";
       if (!values.country.trim()) next.country = "Enter a country.";
+      if (!isEditing && !values.zipCode.trim())
+        next.zipCode = "Enter the property postal code.";
       if (values.propertyLandMark.trim() || values.distance.trim()) {
         if (!values.propertyLandMark.trim())
           next.propertyLandMark = "Enter a nearby landmark.";
@@ -702,6 +712,11 @@ export function AddPropertyWizard({
     setErrors(next);
     if (Object.keys(next).length) {
       toast.error("Please complete the highlighted fields.");
+      window.requestAnimationFrame(() => {
+        formRef.current
+          ?.querySelector<HTMLElement>('[data-invalid="true"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       return false;
     }
     return true;
@@ -1040,6 +1055,7 @@ export function AddPropertyWizard({
     );
   };
   const submit = async () => {
+    setSubmitError("");
     if (!requirePropertyImage()) return;
 
     if (!validateStep(3)) {
@@ -1181,12 +1197,13 @@ export function AddPropertyWizard({
       setCreatedId(property.id);
       toast.success("Property saved successfully.");
     } catch (error) {
-      toast.error(
-        getApiErrorMessage(
-          error,
-          "The property could not be saved. Please review the form and try again.",
-        ),
+      const message = getApiErrorMessage(
+        error,
+        "The property could not be saved. Please review the form and try again.",
       );
+      setSubmitConfirmationOpen(false);
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -1242,12 +1259,13 @@ export function AddPropertyWizard({
 
   return (
     <form
+      ref={formRef}
       onSubmit={(event) => event.preventDefault()}
-      className="mx-auto flex w-full max-w-[1220px] flex-col gap-8 pb-10"
+      className="mx-auto flex w-full min-w-0 max-w-[1220px] flex-col gap-6 pb-10 sm:gap-8"
     >
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {isEditing ? "Edit Property" : "Add New Property"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -1259,6 +1277,9 @@ export function AddPropertyWizard({
         <Badge variant="outline">Step {step + 1} of 5</Badge>
       </header>
       <PropertyStepper current={step} />
+      <p className="text-sm font-medium text-primary sm:hidden">
+        {PROPERTY_STEPS[step]}
+      </p>
       {step === 0 && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Card>
@@ -1493,7 +1514,10 @@ export function AddPropertyWizard({
                     </FieldDescription>
                     <FieldError>{errors.distance}</FieldError>
                   </Field>
-                  <div className="flex flex-col items-start gap-3 sm:col-span-2">
+                  <div
+                    data-invalid={Boolean(errors.landmarks)}
+                    className="flex flex-col items-start gap-3 sm:col-span-2"
+                  >
                     <Button
                       type="button"
                       variant="secondary"
@@ -1564,13 +1588,17 @@ export function AddPropertyWizard({
                     />
                     <FieldError>{errors.country}</FieldError>
                   </Field>
-                  <Field>
-                    <FieldLabel htmlFor="property-zip">Postal code</FieldLabel>
+                  <Field data-invalid={Boolean(errors.zipCode)}>
+                    <FieldLabel htmlFor="property-zip">
+                      Postal code{!isEditing && " (Required)"}
+                    </FieldLabel>
                     <Input
                       id="property-zip"
                       value={values.zipCode}
                       onChange={(e) => update("zipCode", e.target.value)}
+                      aria-invalid={Boolean(errors.zipCode)}
                     />
+                    <FieldError>{errors.zipCode}</FieldError>
                   </Field>
                 </div>
                 <Field data-invalid={Boolean(errors.description)}>
@@ -2593,15 +2621,49 @@ export function AddPropertyWizard({
         </div>
       )}
       <Separator />
+      {submitError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+        >
+          <p className="font-semibold text-destructive">
+            The listing could not be submitted
+          </p>
+          <p className="mt-1 text-muted-foreground">{submitError}</p>
+          <p className="mt-2 text-muted-foreground">
+            Your entries are still here. Save a draft, then check My Properties
+            before submitting again. If it is not listed, contact support with
+            the error and time.
+          </p>
+        </div>
+      )}
+      {Object.values(errors).some(Boolean) && (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+        >
+          <p className="font-semibold text-destructive">
+            Please fix these fields to continue:
+          </p>
+          <ul className="mt-2 list-inside list-disc space-y-1 text-destructive">
+            {Object.entries(errors)
+              .filter(([, message]) => Boolean(message))
+              .map(([field, message]) => (
+                <li key={field}>{message}</li>
+              ))}
+          </ul>
+        </div>
+      )}
       <footer className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
-        <Button variant="ghost" asChild>
+        <Button variant="ghost" className="min-h-11 w-full sm:w-auto" asChild>
           <Link href={workspaceHref}>Cancel</Link>
         </Button>
-        <div className="flex flex-1 justify-end gap-3">
+        <div className="flex w-full flex-col gap-3 sm:flex-1 sm:flex-row sm:justify-end">
           {step > 0 && (
             <Button
               type="button"
               variant="outline"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => setStep((current) => current - 1)}
             >
               <ArrowLeft data-icon="inline-start" />
@@ -2609,12 +2671,22 @@ export function AddPropertyWizard({
             </Button>
           )}
           {!isEditing && !isManagedSubmission && (
-            <Button type="button" variant="outline" onClick={saveDraft}>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full sm:w-auto"
+              onClick={saveDraft}
+            >
               Save Draft
             </Button>
           )}
           {step < 4 ? (
-            <Button type="button" onClick={next} disabled={editDetailsLoading}>
+            <Button
+              type="button"
+              className="min-h-11 w-full sm:w-auto"
+              onClick={next}
+              disabled={editDetailsLoading}
+            >
               {editDetailsLoading ? (
                 <>
                   <Spinner data-icon="inline-start" />
@@ -2630,6 +2702,7 @@ export function AddPropertyWizard({
           ) : (
             <Button
               type="button"
+              className="min-h-11 w-full sm:w-auto"
               disabled={submitting}
               onClick={requestSubmission}
             >

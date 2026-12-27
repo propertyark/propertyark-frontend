@@ -74,8 +74,10 @@ import { useAuthStore } from "@/store/auth.store";
 
 export function AdminPropertiesPage({
   initialStatus = "ALL",
+  initialSearch = "",
 }: {
   initialStatus?: string;
+  initialSearch?: string;
 }) {
   const queryClient = useQueryClient();
   const role = useAuthStore((state) => state.role);
@@ -90,7 +92,7 @@ export function AdminPropertiesPage({
   const [category, setCategory] = useState("ALL");
   const [priceRange, setPriceRange] = useState("ALL");
   const [featured, setFeatured] = useState("ALL");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [removeTarget, setRemoveTarget] = useState<AdminManagedProperty | null>(
     null,
   );
@@ -465,10 +467,10 @@ function PropertyFilters({
 }) {
   const hasFilters = Boolean(
     search ||
-      status !== "ALL" ||
-      category !== "ALL" ||
-      priceRange !== "ALL" ||
-      featured !== "ALL",
+    status !== "ALL" ||
+    category !== "ALL" ||
+    priceRange !== "ALL" ||
+    featured !== "ALL",
   );
 
   return (

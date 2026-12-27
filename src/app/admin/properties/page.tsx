@@ -8,7 +8,10 @@ export const metadata: Metadata = {
 export default async function PropertiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string | string[] }>;
+  searchParams: Promise<{
+    status?: string | string[];
+    search?: string | string[];
+  }>;
 }) {
   const query = await searchParams;
 
@@ -16,6 +19,9 @@ export default async function PropertiesPage({
     <AdminPropertiesPage
       initialStatus={
         typeof query.status === "string" ? query.status : undefined
+      }
+      initialSearch={
+        typeof query.search === "string" ? query.search : undefined
       }
     />
   );

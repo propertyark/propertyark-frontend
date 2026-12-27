@@ -97,27 +97,29 @@ export function PropertyUploadBox({
   };
 
   return (
-    <button
-      type="button"
-      onClick={() => input.current?.click()}
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event: DragEvent<HTMLButtonElement>) => {
-        event.preventDefault();
-        handleFiles(event.dataTransfer.files);
-      }}
-      className={cn(
-        "flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-8 text-center transition-colors hover:bg-primary/10",
-        invalid && "border-destructive",
-      )}
-    >
-      <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Icon className="size-7" />
-      </span>
-      <span className="text-lg font-semibold">{title}</span>
-      <span className="max-w-md text-sm text-muted-foreground">
-        {description}
-      </span>
-      <Badge variant="secondary">Click or drag and drop</Badge>
+    <>
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event: DragEvent<HTMLButtonElement>) => {
+          event.preventDefault();
+          handleFiles(event.dataTransfer.files);
+        }}
+        className={cn(
+          "flex min-h-44 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-5 text-center transition-colors hover:bg-primary/10 sm:min-h-56 sm:p-8",
+          invalid && "border-destructive",
+        )}
+      >
+        <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Icon className="size-7" />
+        </span>
+        <span className="text-lg font-semibold">{title}</span>
+        <span className="max-w-md text-sm text-muted-foreground">
+          {description}
+        </span>
+        <Badge variant="secondary">Tap to browse or drag and drop</Badge>
+      </button>
       <input
         ref={input}
         type="file"
@@ -129,7 +131,7 @@ export function PropertyUploadBox({
           event.target.value = "";
         }}
       />
-    </button>
+    </>
   );
 }
 

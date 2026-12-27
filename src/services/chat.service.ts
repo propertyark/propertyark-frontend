@@ -159,12 +159,10 @@ function normalizeSession(value: unknown, index = 0): ChatSession {
     Array.isArray(source.participants) ? source.participants : []
   )
     .map(asRecord)
-    .find(
-      (entry) => {
-        const id = text(entry, ["userId"], text(asRecord(entry.user), ["id"]));
-        return Boolean(id && id !== currentUserId);
-      },
-    );
+    .find((entry) => {
+      const id = text(entry, ["userId"], text(asRecord(entry.user), ["id"]));
+      return Boolean(id && id !== currentUserId);
+    });
   const participant = normalizeParticipant(
     source.participant ??
       source.otherParticipant ??
