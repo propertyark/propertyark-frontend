@@ -28,6 +28,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { authService } from "@/services/auth.service";
 import { getApiErrorMessage } from "@/services/api-error";
+import { SITE_URL } from "@/lib/seo";
 import {
   staffSetupSchema,
   type StaffSetupValues,
@@ -197,11 +198,14 @@ export function StaffSetupForm() {
                     />
                     <span>
                       I agree to the PropertyArk{" "}
-                      <Link href="/privacy-policy" className="text-primary">
+                      <Link
+                        href={`${SITE_URL}/privacy-policy`}
+                        className="text-primary"
+                      >
                         Internal Security Policy
                       </Link>{" "}
                       and{" "}
-                      <Link href="/terms" className="text-primary">
+                      <Link href={`${SITE_URL}/terms`} className="text-primary">
                         Terms of Admin Access
                       </Link>
                       . I understand that administrative actions are logged and

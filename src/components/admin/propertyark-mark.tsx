@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { SITE_URL } from "@/lib/seo";
 
 export function PropertyArkMark({
   light = false,
@@ -13,7 +14,7 @@ export function PropertyArkMark({
 }) {
   return (
     <Link
-      href="/"
+      href={SITE_URL}
       aria-label="PropertyArk home"
       className={cn(
         "inline-flex items-center",

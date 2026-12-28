@@ -26,6 +26,7 @@ import {
   type AdminLoginValues,
 } from "@/features/admin/validation/admin.schema";
 import { consumePasswordChangedNotice } from "@/features/authentication/utils/password-change-session";
+import { SITE_URL } from "@/lib/seo";
 
 export function AdminLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -134,7 +135,7 @@ export function AdminLoginForm() {
                   </label>
                 )}
               />
-              <Link href="/contact" className="hover:text-primary">
+              <Link href={`${SITE_URL}/contact`} className="hover:text-primary">
                 Forgot password?
               </Link>
             </div>

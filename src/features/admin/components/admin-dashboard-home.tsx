@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SITE_URL } from "@/lib/seo";
 import {
   Bell,
   Building2,
@@ -301,7 +302,7 @@ function DashboardHeader({
           </Link>
         </Button>
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/faq" aria-label="Help Center">
+          <Link href={`${SITE_URL}/faq`} aria-label="Help Center">
             <HelpCircle />
           </Link>
         </Button>
@@ -341,7 +342,9 @@ function DashboardHeader({
                 <UserRound />
                 My profile
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => router.push("/")}>
+              <DropdownMenuItem
+                onSelect={() => window.location.assign(SITE_URL)}
+              >
                 <House />
                 Go to Home
               </DropdownMenuItem>

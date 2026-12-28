@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SITE_URL } from "@/lib/seo";
 import {
   Bell,
   ChevronDown,
@@ -97,7 +98,7 @@ export function AdminDashboardHeader() {
           </Link>
         </Button>
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/faq" aria-label="Help Center">
+          <Link href={`${SITE_URL}/faq`} aria-label="Help Center">
             <HelpCircle />
           </Link>
         </Button>
@@ -137,7 +138,9 @@ export function AdminDashboardHeader() {
                 <UserRound />
                 My profile
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => router.push("/")}>
+              <DropdownMenuItem
+                onSelect={() => window.location.assign(SITE_URL)}
+              >
                 <House />
                 Go to Home
               </DropdownMenuItem>
