@@ -8,7 +8,10 @@ export default async function RegisterPage({
   searchParams: Promise<{ role?: string | string[] }>;
 }) {
   const requestedRole = (await searchParams).role;
-  const initialRole = requestedRole === "vendor" ? "vendor" : "user";
+  const initialRole =
+    requestedRole === "vendor" || requestedRole === "user"
+      ? requestedRole
+      : null;
 
   const slides = [
     {
@@ -41,7 +44,7 @@ export default async function RegisterPage({
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       <AuthImagePanel slides={slides} />
       <div className="flex items-center justify-center px-6 py-8 sm:px-12 sm:py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-lg">
           <AuthMobileBrand />
           <RegisterForm initialRole={initialRole} />
         </div>

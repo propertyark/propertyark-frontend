@@ -33,7 +33,7 @@ export function CountryPhoneField<T extends FieldValues>({
   phoneName,
 }: CountryPhoneFieldProps<T>) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1.3fr]">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Controller
         control={control}
         name={countryName}
@@ -41,7 +41,10 @@ export function CountryPhoneField<T extends FieldValues>({
           <Field data-invalid={!!fieldState.error}>
             <FieldLabel>Country</FieldLabel>
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger className="h-12" aria-invalid={!!fieldState.error}>
+              <SelectTrigger
+                className="w-full data-[size=default]:h-12"
+                aria-invalid={!!fieldState.error}
+              >
                 <SelectValue placeholder="Select a country" />
               </SelectTrigger>
               <SelectContent>
@@ -78,7 +81,7 @@ export function CountryPhoneField<T extends FieldValues>({
             <FieldLabel htmlFor={phoneName}>Phone number</FieldLabel>
             <div
               className={cn(
-                "flex h-12 items-center rounded-md border border-input bg-background",
+                "flex h-12 items-center rounded-lg border border-input bg-background",
                 fieldState.error && "border-destructive",
               )}
             >

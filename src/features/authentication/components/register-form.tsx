@@ -13,7 +13,7 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { ChevronLeft } from "lucide-react";
+import { ArrowRight, Building2, ChevronLeft, UserRound } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -33,7 +33,6 @@ import {
   useRegisterBuyer,
   useRegisterVendor,
 } from "@/features/authentication/hooks/use-register";
-import { cn } from "@/lib/utils";
 import { getApiErrorMessage } from "@/services/api-error";
 import { toast } from "sonner";
 import { saveLocalRegistrationProfile } from "@/features/authentication/utils/local-registration-profile";
@@ -56,11 +55,11 @@ type RegisterRole = "user" | "vendor";
 const UNCERTAIN_REGISTRATION_STATUSES = new Set([502, 503, 504]);
 
 export function RegisterForm({
-  initialRole = "user",
+  initialRole = null,
 }: {
-  initialRole?: RegisterRole;
+  initialRole?: RegisterRole | null;
 }) {
-  const [role, setRole] = useState<RegisterRole>(initialRole);
+  const [role, setRole] = useState<RegisterRole | null>(initialRole);
   const router = useRouter();
 
   const registerBuyer = useRegisterBuyer();
@@ -150,15 +149,64 @@ export function RegisterForm({
     toast.error(message);
   }
 
+  if (!role) {
+    return (
+      <div className="flex w-full max-w-lg flex-col">
+        <Link
+          href="/"
+          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="size-4" />
+          Back
+        </Link>
+
+        <h1 className="mt-6 text-2xl font-semibold text-foreground sm:text-3xl">
+          How will you use PropertyArk?
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Choose what you want to do first. You can change how you use your
+          account later.
+        </p>
+
+        <div className="mt-8 flex flex-col gap-4">
+          <RoleChoice
+            title="I'm a Vendor"
+            description="Post, promote, and manage verified properties for sale or rent."
+            icon={Building2}
+            onClick={() => setRole("vendor")}
+          />
+          <RoleChoice
+            title="I'm a Buyer / Renter"
+            description="Save the homes you like and manage your preferences."
+            icon={UserRound}
+            onClick={() => setRole("user")}
+          />
+        </div>
+
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="font-medium text-primary hover:text-primary-hover"
+          >
+            Login Here
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex w-full max-w-md flex-col">
-      <Link
-        href="/"
-        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+    <div className="flex w-full max-w-lg flex-col">
+      <button
+        type="button"
+        onClick={() => setRole(null)}
+        disabled={registerBuyer.isPending || registerVendor.isPending}
+        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="size-4" />
         Back
-      </Link>
+      </button>
 
       <h1 className="mt-6 text-2xl font-semibold text-foreground sm:text-3xl">
         Create your account
@@ -169,34 +217,11 @@ export function RegisterForm({
       </p>
 
       <AuthAnnouncementBanner className="mt-6" />
-
-      {/* Manual role toggle — deliberately not using the Tabs primitive */}
-      <div className="mt-6 flex w-full items-center gap-6 border-b border-border">
-        <button
-          type="button"
-          onClick={() => setRole("user")}
-          className={cn(
-            "border-b-2 pb-3 text-sm font-medium transition-colors",
-            role === "user"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          User
-        </button>
-        <button
-          type="button"
-          onClick={() => setRole("vendor")}
-          className={cn(
-            "border-b-2 pb-3 text-sm font-medium transition-colors",
-            role === "vendor"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          Vendor
-        </button>
-      </div>
+      <p className="mt-6 text-sm font-medium text-primary">
+        {role === "vendor"
+          ? "Agent / Landlord account"
+          : "Buyer / Renter account"}
+      </p>
 
       {role === "user" ? (
         <form
@@ -385,6 +410,42 @@ export function RegisterForm({
         </Link>
       </p>
     </div>
+  );
+}
+
+function RoleChoice({
+  title,
+  description,
+  icon: Icon,
+  onClick,
+}: {
+  title: string;
+  description: string;
+  icon: typeof Building2;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-28 w-full items-center gap-4 rounded-xl border border-border bg-card p-4 text-left transition-[border-color,background-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:gap-5 sm:p-5"
+    >
+      <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:size-16">
+        <Icon className="size-7" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-semibold text-foreground sm:text-lg">
+          {title}
+        </span>
+        <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </span>
+      </span>
+      <ArrowRight
+        className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary"
+        aria-hidden="true"
+      />
+    </button>
   );
 }
 
