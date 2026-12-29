@@ -176,7 +176,7 @@ export function RegisterForm({
             onClick={() => setRole("vendor")}
           />
           <RoleChoice
-            title="I'm a Buyer / Renter"
+            title="I'm a User / Buyer"
             description="Save the homes you like and manage your preferences."
             icon={UserRound}
             onClick={() => setRole("user")}
