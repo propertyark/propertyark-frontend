@@ -2,13 +2,20 @@
 
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import * as Sentry from "@sentry/nextjs";
+import { useEffect } from "react";
 
 export default function PropertyDetailError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
   return (
     <main className="flex min-h-[70vh] items-center justify-center px-6 py-16">
       <section className="flex max-w-lg flex-col items-center gap-5 text-center">

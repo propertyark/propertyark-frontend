@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 function backendImagePattern() {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
@@ -82,4 +83,9 @@ const nextConfig: NextConfig = {
   /* config options here */
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "property-ark",
+  project: "propertyark-frontend",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+});

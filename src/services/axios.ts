@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import * as Sentry from "@sentry/nextjs";
 import {
   getSessionEpoch,
   isSessionEnding,
@@ -8,6 +9,21 @@ import { getBackendApiBaseUrl } from "@/lib/backend-url";
 
 const API_BASE_URL = getBackendApiBaseUrl();
 const AUTH_PROXY_BASE_URL = "/api/v1";
+
+function safeApiPath(url: string) {
+  try {
+    return new URL(url, "https://propertyark.invalid")
+      .pathname.split("/")
+      .map((part) =>
+        part.includes("@") || /^\d+$/.test(part) || /^[0-9a-f-]{16,}$/i.test(part) || part.length > 48
+          ? ":id"
+          : part,
+      )
+      .join("/");
+  } catch {
+    return "unknown";
+  }
+}
 
 function accessTokenFrom(value: unknown): string | null {
   if (!value || typeof value !== "object") return null;
@@ -74,6 +90,22 @@ api.interceptors.response.use(
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
     };
+
+    // A handled 5xx would otherwise never reach Sentry. Report only safe
+    // request metadata: never the body, query string, cookies, or auth header.
+    if (error.response && error.response.status >= 500) {
+      const request = {
+        method: (originalRequest.method ?? "GET").toUpperCase(),
+        route: safeApiPath(originalRequest.url ?? ""),
+        status: error.response.status,
+      };
+      Sentry.withScope((scope) => {
+        scope.setContext("backend_request", request);
+        scope.setTag("backend_status", String(request.status));
+        Sentry.captureException(new Error("PropertyArk backend request failed"));
+      });
+      Sentry.logger.error("PropertyArk backend request failed", request);
+    }
 
     const authState = useAuthStore.getState();
     const requestPath = originalRequest.url ?? "";
