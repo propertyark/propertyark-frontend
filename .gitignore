@@ -20,6 +20,11 @@
 # production
 /build
 
+# local generated reports and working notes
+/graphify-out/
+/docs/
+/.agents/
+
 # misc
 .DS_Store
 *.pem
